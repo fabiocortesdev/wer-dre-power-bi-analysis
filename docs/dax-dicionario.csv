@@ -1,0 +1,85 @@
+MedidasDax,ExpressaoDAX
+ResultadoFinal,SUM(fLancamentos[Valor])
+Receita Bruta,"CALCULATE([ResultadoFinal],dPlanoContas[CodN1] = ""3.01"")"
+Custos,"CALCULATE([ResultadoFinal],dPlanoContas[CodN1] = ""3.02"")"
+DRE,"
+VAR vEscopo = SELECTEDVALUE(dPlanoContas[IdConta])
+VAR vResultado =
+CALCULATE(
+    [ResultadoFinal],
+    FILTER(
+        ALL(dPlanoContas),
+        dPlanoContas[IdConta] < vEscopo
+    )
+)
+RETURN
+SWITCH(
+    TRUE(),
+    ISINSCOPE(dPlanoContas[N2]) && SELECTEDVALUE(dPlanoContas[N2]) = BLANK(), BLANK(),
+    SELECTEDVALUE(dPlanoContas[lancamento]) = 1 || SELECTEDVALUE(dPlanoContas[Calculado]) = 0, [ResultadoFinal],
+    SELECTEDVALUE(dPlanoContas[Calculado]) = 1 && NOT(ISINSCOPE(dPlanoContas[N2])) && NOT(ISINSCOPE(dPlanoContas[N3])), vResultado,
+    BLANK()
+)"
+DRE Acumulado,"
+CALCULATE(
+     [ResultadoFinal],
+      FILTER(
+         ALL(dPlanoContas),
+          dPlanoContas[CodN1] < SELECTEDVALUE(dPlanoContas[CodN1])
+           )
+        )"
+AV,"
+    DIVIDE(
+        [DRE],
+            CALCULATE(
+                [DRE],
+                ALL(dPlanoContas),
+                dPlanoContas[CodN1] = ""3.01""
+            )
+    )"
+DRE Ano Anterior,"
+CALCULATE(
+    [DRE],
+    SAMEPERIODLASTYEAR(dCalendario[Data]
+    )
+)"
+AH,"
+DIVIDE(
+    [DRE] - [DRE Ano Anterior],
+    ABS([DRE Ano Anterior])
+)"
+EBITIDA,"
+ CALCULATE(
+    [DRE],
+    dPlanoContas[CodN1] = ""3.07""
+ )"
+Margem Bruta,[Receita Bruta] + [Custos]
+Despesas,"CALCULATE([ResultadoFinal],dPlanoContas[CodN1] = ""3.04"")"
+EBIT,[Receita Bruta] + [Despesas] + [Custos]
+Ano Filtrado,"
+VAR AnosNoFiltro = COUNTROWS(VALUES(dCalendario[Ano]))
+VAR TodosOsAnos = CALCULATE(COUNTROWS(VALUES(dCalendario[Ano])), ALL(dCalendario[Ano]))
+
+RETURN
+    IF(
+        AnosNoFiltro = TodosOsAnos,
+        ""2023, 2024 e 2025"",
+        CONCATENATEX(
+            VALUES(dCalendario[Ano]),
+            dCalendario[Ano],
+            "", ""
+        )
+    )"
+WIFReceita Valor,"SELECTEDVALUE('WIFReceita'[WIFReceita], 0)"
+Valor WIFCusto,"SELECTEDVALUE('WIFCusto'[WIFCusto], 0)"
+Receita WIF,[Receita Bruta] * (1 + WIFReceita[WIFReceita Valor])
+Custo WIF,[Custos] * (1 + WIFCusto[Valor WIFCusto])
+Margem WIF,[Receita WIF] + [Custo WIF]
+Despesa WIF,[Despesas] * (1 + WIFDespesas[Valor WIFDespesas])
+EBIT WIF,[Receita WIF] + [Despesa WIF] + [Custo WIF]
+Var Margem,[Margem WIF] - [Margem Bruta]
+Var Receitas,[Receita WIF] - [Receita Bruta]
+Var Custos,[Custo WIF] - [Custos]
+Var Despesas,[Despesa WIF] - [Despesas]
+Var EBIT,[EBIT WIF] - [EBIT]
+Valor WIFDespesas,"SELECTEDVALUE('WIFDespesas'[WIFDespesas], 0)"
