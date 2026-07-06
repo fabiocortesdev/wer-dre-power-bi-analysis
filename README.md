@@ -62,7 +62,7 @@ weg-dre-powerbi-analysis/
 
 ## 🚀 Como Explorar
 
-1. Consulte o [modelo de dados](docs/01-modelo-de-dados.md) para entender as tabelas e relacionamentos.
+1. Consulte o [modelo de dados](../01-modelo-de-dados.md) para entender as tabelas e relacionamentos.
 2. Veja os [pipelines de ETL](docs/02-etl-power-query.md) para entender como os dados brutos chegam ao modelo.
 3. Consulte as [medidas DAX](docs/03-medidas-dax.md) para a lógica de cálculo.
 4. Veja a documentação de cada Dashboard : [dashboard-dre-gerencial](docs/04-dashboard-dre-gerencial.md) / [dashboard-dre-simulador](docs/04-dashboard-dre-simulador.md)  para entender a construção dos visuais e interações.
