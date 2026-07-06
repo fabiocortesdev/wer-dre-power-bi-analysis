@@ -13,6 +13,12 @@ Modelo dimensional **Star Schema** composto por:
 
 Estrutura hierárquica do plano de contas contábil, com três níveis de profundidade (`N1`, `N2`, `N3`).
 
+**Campos-chave:**
+
+| Campo | Tipo | Chave |
+|---|---|---|
+| `IdConta` | VARCHAR | Chave Primária (PK) |
+
 **Regras de validação:**
 
 | Regra | Descrição |
@@ -27,13 +33,27 @@ Estrutura hierárquica do plano de contas contábil, com três níveis de profun
 
 Tabela de períodos fiscais, usada para análises Year-over-Year (YoY).
 
+**Campos-chave:**
+
+| Campo | Tipo | Chave |
+|---|---|---|
+| `Data` | DATE | Chave Primária (PK) |
+
 - Tamanho: < 1 KB.
 - Granularidade atual: anual.
 - Extensível para granularidade mensal/trimestral, se necessário.
 
 ## 1.4 `fLancamentos` (Tabela de Fato)
 
-Armazena os lançamentos contábeis consolidados, relacionados a `dPlanoContas` (via `IdConta`) e `dCalendario` (via período).
+Armazena os lançamentos contábeis consolidados, relacionados a `dPlanoContas` (via `IdConta`) e `dCalendario` (via `Data`).
+
+**Campos-chave:**
+
+| Campo | Tipo | Chave | Referência |
+|---|---|---|---|
+| `IdFato` | VARCHAR | Chave Primária (PK) | — |
+| `IdConta` | VARCHAR | Chave Estrangeira (FK) | `dPlanoContas.IdConta` |
+| `Data` | DATE | Chave Estrangeira (FK) | `dCalendario.Data` |
 
 ---
 ⬅️ [Voltar ao README](../README.md) | ➡️ [Próximo: ETL — Power Query](02-etl-power-query.md)
